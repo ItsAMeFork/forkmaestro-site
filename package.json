@@ -1,0 +1,27 @@
+{
+  "name": "forkmaestro-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test scripts/slots.test.mjs",
+    "lint": "biome check src vite.config.ts index.html"
+  },
+  "dependencies": {
+    "@fontsource/germania-one": "^6.0.0",
+    "@fontsource/rajdhani": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

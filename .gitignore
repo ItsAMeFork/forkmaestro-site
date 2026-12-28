@@ -1,0 +1,7 @@
+node_modules
+dist
+_logs
+_ref
+screenshots
+.env
+_backup_v2
