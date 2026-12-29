@@ -14,7 +14,7 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['mobile', 39
   await page.goto('http://localhost:4173/', { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   // scroll through to trigger lazy loads / reveals
-  await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 120)); } window.scrollTo(0, 0); });
+  await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => setTimeout(r, 120)); } window.scrollTo({ top: 0, behavior: 'instant' }); });
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${out}/${prefix}${name}-above-fold.png` });
   await page.screenshot({ path: `${out}/${prefix}${name}-full.png`, fullPage: true });

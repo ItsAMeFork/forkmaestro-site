@@ -1,77 +1,128 @@
 import { runWhileVisible } from './motion';
 import {
   ARCANE,
+  BLOOD,
   createSurface,
+  drawGlow,
+  FIRE,
+  FROST,
   MOLTEN,
   type Particle,
   Particles,
   pick,
   rand,
   STARDUST,
-  Vortex,
 } from './particles';
 
-export type ArenaMood = 'arcane' | 'molten' | 'stardust';
+export type ArenaMood = 'twilight' | 'frost' | 'molten' | 'stardust' | 'abyss';
+
+/** Ellipse in the window: centre and radii as fractions of its width and height. */
+interface Light {
+  at: readonly [number, number];
+  size: readonly [number, number];
+}
 
 interface Mood {
   colors: readonly string[];
-  /** Centre of the painted portal, as a fraction of the painting. */
-  portal: readonly [number, number];
+  /** Painted light that glows and breathes. */
+  lights: readonly Light[];
   rate: number;
   make: (w: number, h: number) => Particle;
 }
 
+const ember = (colors: readonly string[], x: number, y: number): Particle => ({
+  shape: 'ember',
+  x,
+  y,
+  vx: rand(-10, 10),
+  vy: rand(-80, -26),
+  gravity: -12,
+  sway: 22,
+  size: rand(1.4, 3.4),
+  life: rand(1.4, 3.6),
+  color: pick(colors),
+});
+
 const MOODS: Record<ArenaMood, Mood> = {
-  // Loose magic leaves the portal and drifts across the courtyard.
-  arcane: {
-    colors: ARCANE,
-    portal: [0.91, 0.47],
-    rate: 24,
+  // Two braziers burn at the gates; violet motes hang in the evening air.
+  twilight: {
+    colors: FIRE,
+    lights: [
+      { at: [0.035, 0.7], size: [0.13, 0.2] },
+      { at: [0.965, 0.7], size: [0.13, 0.2] },
+    ],
+    rate: 30,
+    make: (w, h) =>
+      Math.random() < 0.6
+        ? ember(FIRE, w * (Math.random() < 0.5 ? 0.035 : 0.965) + rand(-9, 9), h * rand(0.66, 0.74))
+        : {
+            shape: 'ember',
+            x: w * rand(0.1, 0.95),
+            y: h * rand(0.2, 0.85),
+            vx: rand(-26, -6),
+            vy: rand(-12, 6),
+            sway: 16,
+            size: rand(1, 2.4),
+            life: rand(2.5, 5),
+            color: pick(ARCANE),
+          },
+  },
+  // Snow blows across the ledge.
+  frost: {
+    colors: FROST,
+    lights: [{ at: [0.4, 0.26], size: [0.3, 0.26] }],
+    rate: 42,
     make: (w, h) => ({
       shape: 'ember',
-      x: w * rand(0.55, 1),
-      y: h * rand(0.25, 0.85),
-      vx: rand(-46, -10),
-      vy: rand(-22, 8),
-      sway: 20,
-      size: rand(1.2, 3.2),
-      life: rand(2.5, 5),
-      color: pick(ARCANE),
+      x: w * rand(0, 1.15),
+      y: h * rand(-0.05, 0.6),
+      vx: rand(-60, -18),
+      vy: rand(26, 74),
+      sway: 26,
+      size: rand(1.2, 3),
+      life: rand(2.4, 5),
+      color: pick(FROST),
     }),
   },
-  // Embers rise out of the lava cracks in the floor.
+  // Embers rise out of the rift.
   molten: {
     colors: MOLTEN,
-    portal: [0.915, 0.5],
-    rate: 40,
-    make: (w, h) => ({
-      shape: 'ember',
-      x: w * rand(0, 1),
-      y: h * rand(0.74, 1),
-      vx: rand(-10, 10),
-      vy: rand(-90, -30),
-      gravity: -14,
-      sway: 24,
-      size: rand(1.5, 3.8),
-      life: rand(1.6, 4),
-      color: pick(MOLTEN),
-    }),
+    lights: [{ at: [0.61, 0.55], size: [0.3, 0.3] }],
+    rate: 42,
+    make: (w, h) => ember(MOLTEN, w * rand(0.05, 0.95), h * rand(0.55, 1)),
   },
-  // Dust falls slowly from the golden rings.
+  // Dust falls slowly out of the star map.
   stardust: {
     colors: STARDUST,
-    portal: [0.925, 0.47],
+    lights: [{ at: [0.395, 0.23], size: [0.13, 0.2] }],
     rate: 26,
     make: (w, h) => ({
       shape: 'star',
-      x: w * rand(0.05, 1),
-      y: h * rand(0, 0.6),
+      x: w * rand(0.2, 0.82),
+      y: h * rand(0, 0.7),
       vx: rand(-8, 8),
       vy: rand(8, 30),
       sway: 10,
       size: rand(1.2, 3),
       life: rand(3, 6),
       color: pick(STARDUST),
+    }),
+  },
+  // The rose window glows, and bleeds sparks.
+  abyss: {
+    colors: BLOOD,
+    lights: [{ at: [0.507, 0.255], size: [0.26, 0.42] }],
+    rate: 30,
+    make: (w, h) => ({
+      shape: 'ember',
+      x: w * rand(0.3, 0.72),
+      y: h * rand(0.15, 0.6),
+      vx: rand(-24, 24),
+      vy: rand(16, 60),
+      sway: 18,
+      size: rand(1.4, 3.2),
+      life: rand(2, 4.4),
+      color: pick(BLOOD),
     }),
   },
 };
@@ -81,7 +132,6 @@ export function startArenaFx(canvas: HTMLCanvasElement, first: ArenaMood, reduce
   if (!surface) return null;
   const small = surface.width < 600;
   const particles = new Particles(small ? 110 : 240);
-  const vortex = new Vortex(small ? 50 : 90);
   let mood = MOODS[first];
   let presence = 1;
 
@@ -96,20 +146,20 @@ export function startArenaFx(canvas: HTMLCanvasElement, first: ArenaMood, reduce
     presence = Math.min(1, presence + dt * 1.6);
     particles.emit('air', mood.rate * (small ? 0.5 : 1), dt, () => make(width, height));
     particles.step(dt);
-    vortex.step(dt);
     surface.clear();
-    vortex.draw(
-      ctx,
-      mood.colors,
-      {
-        x: width * mood.portal[0],
-        y: height * mood.portal[1],
-        rx: width * 0.05,
-        ry: height * 0.2,
-      },
-      time,
-      presence,
-    );
+    ctx.globalCompositeOperation = 'lighter';
+    mood.lights.forEach(({ at, size }, i) => {
+      const flicker = 0.24 + 0.05 * Math.sin(time * 2.3 + i * 2) + 0.03 * Math.sin(time * 9 + i);
+      drawGlow(
+        ctx,
+        mood.colors[1] as string,
+        width * at[0],
+        height * at[1],
+        width * size[0],
+        height * size[1],
+        flicker * presence,
+      );
+    });
     particles.draw(ctx);
   };
   const still = () => {

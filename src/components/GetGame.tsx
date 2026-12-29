@@ -6,11 +6,11 @@ interface SlotProps {
   name: string;
 }
 
-/** A raised gold key when there is a URL, otherwise a sunk status plate that cannot be pressed. */
+/** A raised crimson key when there is a URL, otherwise a sunk status plate that cannot be pressed. */
 function Slot({ url, linkLabel, name }: SlotProps) {
   if (url) {
     return (
-      <a className="key key-gold get-link" href={url} target="_blank" rel="noopener">
+      <a className="key key-crimson get-link" href={url} target="_blank" rel="noopener">
         {linkLabel}
       </a>
     );

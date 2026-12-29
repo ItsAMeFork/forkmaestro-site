@@ -20,8 +20,8 @@ demoUrl: 'https://example.com/reel-squad-demo/',
 storeUrl: 'https://play.google.com/store/apps/details?id=your.app.id',
 ```
 
-- `demoUrl` set: the plate becomes a gold **Play Free Demo** button.
-- `storeUrl` set: the plate becomes a gold **Get it on Google Play** button.
+- `demoUrl` set: the plate becomes a crimson **Play Free Demo** button.
+- `storeUrl` set: the plate becomes a crimson **Get it on Google Play** button.
 - `undefined`: it stays a "Coming Soon" plate that cannot be clicked.
 
 When the demo is live, also update the text `terms` in the same file and the description in `index.html`. Then run `npm run build` and upload again.
@@ -44,7 +44,7 @@ When the demo is live, also update the text `terms` in the same file and the des
 }
 ```
 
-It appears above "Next Releases". The first game with a `showcase` block gets the full page (hero, arenas, roster, price). To feature another game, give it a `showcase` and move it to the top of the list. Only list games that are released.
+It appears above "Next Releases". The first game with a `showcase` block gets the full page (hero, arenas, reels, hybrids, relics, footage, price). To feature another game, give it a `showcase` and move it to the top of the list. Only list games that are released.
 
 ## Upload to one.com
 
@@ -60,17 +60,6 @@ All paths are relative, so a subfolder such as `/games/` works too. Opening `dis
 
 - Design rules: `DESIGN_SYSTEM.md`.
 - Game facts (stats, prices, relic effects) were copied from the game's source. If the balance changes, update `src/data/games.ts`.
-- `*_solid.webp` sprites are made by `scripts/back_sprites.py` (Python with Pillow and NumPy). They restore dark areas that are transparent in the originals:
-
-```bash
-python3 scripts/back_sprites.py public/assets/reel-squad \
-  v3_units_assassin:4 v3_units_stormmage:3 v3_units_boss_obsidian:5 v3_units_boss_abyss:3
-```
-
-- `v3_units_knight_clean.webp` is made by `scripts/clean_key.py`, which removes leftover magenta key pixels:
-
-```bash
-python3 scripts/clean_key.py public/assets/reel-squad v3_units_knight
-```
-
-- Fonts: Germania One and Rajdhani, both SIL Open Font License.
+- Art lives in `public/assets/reel-squad/v12/`. `scripts/back_sprites.py` and `scripts/clean_key.py` only served the old v3 sprites.
+- The trailer on the page is `trailer-16x9-site.mp4`: the original without its "OUT ON GOOGLE PLAY" end card. After release, point `footage.video` in `games.ts` to `trailer-16x9.mp4`.
+- Fonts: Cinzel, Cinzel Decorative, Cormorant Garamond and Rajdhani, all SIL Open Font License.

@@ -19,21 +19,36 @@ export interface Arena {
   image: string;
   /** Section background while this arena is selected. */
   field: string;
+  /** Where the flagstones are: distance from the bottom of the window, in percent. */
+  floor: number;
   /** Colour and behaviour of the light in this arena. */
   mood: ArenaMood;
   hero: Sprite;
   boss: Sprite;
 }
 
-export interface RosterEntry {
+export interface Hero {
   id: string;
   name: string;
   role: string;
   line: string;
   stats: { label: string; value: string }[];
+  /** Painted card portrait, 384x512. */
+  portrait: string;
+  /** The same portrait at 256x340, for the small deck cards. */
+  thumb: string;
+  /** Round medallion from the reels. */
+  icon: string;
+}
+
+/** Two heroes that merge when their symbols land next to each other. */
+export interface Hybrid extends Fusion {
+  id: string;
+  line: string;
+  /** Light colour of the sprite, from the game's hybrid table. */
+  glow: string;
   sprite: Sprite;
-  /** Bosses are drawn mirrored so they face the squad. */
-  isBoss?: boolean;
+  card: Card;
 }
 
 export interface Relic {
@@ -47,7 +62,7 @@ export interface ReelSymbol {
   id: string;
   name: string;
   kind: SymbolKind;
-  sprite: Sprite;
+  icon: string;
   card: Card;
 }
 
@@ -56,11 +71,10 @@ export interface Card {
   role: string;
   line: string;
   stats: { label: string; value: string }[];
-  /** One sprite, or two when a fusion is shown. */
-  sprites: Sprite[];
-  /** Painting behind the sprite. */
+  /** Full painting that fills the card, or an arena when `sprite` stands in front of it. */
   backdrop: string;
-  mirrored?: boolean;
+  sprite?: Sprite;
+  kind: 'portrait' | 'hybrid' | 'treasure';
 }
 
 /** Extra content for the featured game. Other games only need the basic fields. */
@@ -70,14 +84,22 @@ export interface Showcase {
   heroSquad: { back: Sprite; middle: Sprite; front: Sprite };
   heroBoss: Sprite;
   arenas: Arena[];
-  roster: RosterEntry[];
-  /** Order of the pictures around each drum. Exactly eight. */
+  heroes: Hero[];
+  /** Order of the medallions around each drum. Exactly sixteen. */
   reelSymbols: ReelSymbol[];
-  fusions: (Fusion & { card: Card })[];
-  relicsTitle: string;
+  hybrids: Hybrid[];
   relics: Relic[];
+  /** Every relic icon in the game. */
+  relicWall: string[];
+  footage: Footage;
   contents: string[];
   terms: string;
+}
+
+export interface Footage {
+  video: string;
+  poster: string;
+  shots: { image: string; alt: string; caption: string }[];
 }
 
 export interface Game {
@@ -96,204 +118,444 @@ export interface Game {
 }
 
 const knight: Sprite = {
-  src: reelSquad('v3_units_knight_clean.webp'),
-  alt: 'Knight in steel plate with a blue plume, a lion shield and a broadsword',
+  src: reelSquad('v12/units/knight.webp'),
+  alt: 'Knight in black plate raising an ember sword behind a tall steel shield',
   width: 256,
-  height: 231,
+  height: 255,
+};
+const pyromancer: Sprite = {
+  src: reelSquad('v12/units/pyromancer.webp'),
+  alt: 'Red-robed Pyromancer throwing a burst of fire',
+  width: 256,
+  height: 228,
+};
+const stormmage: Sprite = {
+  src: reelSquad('v12/units/stormmage.webp'),
+  alt: 'White-haired Stormmage casting blue lightning',
+  width: 256,
+  height: 187,
+};
+const golem: Sprite = {
+  src: reelSquad('v12/units/golem.webp'),
+  alt: 'Frost Golem of grey stone raising a fist',
+  width: 226,
+  height: 256,
 };
 const assassin: Sprite = {
-  src: reelSquad('v3_units_assassin_solid.webp'),
-  alt: 'Hooded assassin with red eyes and two burning violet daggers',
+  src: reelSquad('v12/units/assassin.webp'),
+  alt: 'Hooded Assassin lunging with a dagger',
   width: 256,
-  height: 251,
+  height: 215,
 };
-const stormMage: Sprite = {
-  src: reelSquad('v3_units_stormmage_solid.webp'),
-  alt: 'Mage in a blue hooded robe holding a staff that crackles with lightning',
+const cleric: Sprite = {
+  src: reelSquad('v12/units/cleric.webp'),
+  alt: 'Hooded Cleric swinging a spiked golden censer',
   width: 256,
-  height: 247,
+  height: 228,
 };
 const cinderDragon: Sprite = {
-  src: reelSquad('v3_units_boss_dragon.webp'),
-  alt: 'Black dragon with crimson wings breathing fire',
+  src: reelSquad('v12/units/boss_dragon.webp'),
+  alt: 'The Cinder Dragon, black scales and torn red wings, breathing fire',
   width: 256,
-  height: 203,
-};
-const obsidianOverlord: Sprite = {
-  src: reelSquad('v3_units_boss_obsidian_solid.webp'),
-  alt: 'Obsidian dragon with lava glowing through its cracked hide, breathing fire',
-  width: 256,
-  height: 221,
+  height: 229,
 };
 const eclipseLord: Sprite = {
-  src: reelSquad('v3_units_boss_eclipse.webp'),
-  alt: 'The Eclipse Lord, a black dragon with violet wings',
-  width: 256,
-  height: 203,
+  src: reelSquad('v12/units/boss_eclipse.webp'),
+  alt: 'The Eclipse Lord, a faceless hooded giant with a halo and a dripping golden blade',
+  width: 237,
+  height: 256,
 };
-const abyssalEmperor: Sprite = {
-  src: reelSquad('v3_units_boss_abyss_solid.webp'),
-  alt: 'The Abyssal Emperor, a horned armoured giant with a crackling magenta sword',
-  width: 247,
+const glacierSovereign: Sprite = {
+  src: reelSquad('v12/units/boss_glacier.webp'),
+  alt: 'The Glacier Sovereign in ice armour with a frozen greatsword',
+  width: 199,
+  height: 256,
+};
+const obsidianOverlord: Sprite = {
+  src: reelSquad('v12/units/boss_obsidian.webp'),
+  alt: 'The Obsidian Overlord, cracked with lava, carrying a molten hammer',
+  width: 250,
   height: 256,
 };
 const chronoSeraph: Sprite = {
-  src: reelSquad('v3_units_boss_chrono.webp'),
-  alt: 'The Chrono Seraph, a winged golden knight carrying an hourglass',
-  width: 252,
+  src: reelSquad('v12/units/boss_chrono.webp'),
+  alt: 'The Chrono Seraph with wings of golden clock hands',
+  width: 256,
+  height: 236,
+};
+const abyssalEmperor: Sprite = {
+  src: reelSquad('v12/units/boss_abyss.webp'),
+  alt: 'The Abyssal Emperor in black robes with a crimson halo and a great axe',
+  width: 228,
   height: 256,
 };
 
-const CASTLE = reelSquad('v3_arena_bg.jpg');
-const ASTRAL = reelSquad('v3_arena_astral.jpg');
-const ABYSS = reelSquad('v3_arena_abyss.jpg');
+const arena = (file: string) => reelSquad(`v12/arenas/${file}.webp`);
+const TWILIGHT = arena('arena_bg');
+const ECLIPSE = arena('arena_sanctum');
+const VOLCANO = arena('arena_volcano');
 
-const roster: RosterEntry[] = [
-  {
-    id: 'knight',
-    name: 'Knight',
-    role: 'Tank, holds the front line',
-    line: 'Bashes with his shield and knocks foes back. Fuse him with a Storm Mage and you get a Storm Paladin.',
-    stats: [
-      { label: 'Health', value: '95' },
-      { label: 'Damage', value: '12' },
-    ],
-    sprite: knight,
-  },
-  {
-    id: 'assassin',
-    name: 'Assassin',
-    role: 'Boss killer',
-    line: 'Sprints in with two daggers, crits on 40% of hits and finishes off anything already bleeding.',
-    stats: [
-      { label: 'Health', value: '56' },
-      { label: 'Damage', value: '18' },
-    ],
-    sprite: assassin,
-  },
-  {
-    id: 'storm-mage',
-    name: 'Storm Mage',
-    role: 'Lightning caster',
-    line: 'Throws lightning from the back row. Each bolt jumps from one foe to the next, so swarms melt.',
-    stats: [
-      { label: 'Health', value: '52' },
-      { label: 'Damage', value: '14' },
-    ],
-    sprite: stormMage,
-  },
-  {
-    id: 'cinder-dragon',
-    name: 'Cinder Dragon',
-    role: 'Dragon boss, wave 7',
-    line: 'Cinder Breath burns whoever stands in front. Put someone there who can take it.',
-    stats: [
-      { label: 'Health', value: '1280' },
-      { label: 'Damage', value: '22' },
-    ],
-    sprite: cinderDragon,
-    isBoss: true,
-  },
-  {
-    id: 'obsidian-overlord',
-    name: 'Obsidian Overlord',
-    role: 'Obsidian boss, end of chapter 3',
-    line: 'More than twice the health of the Cinder Dragon. Magma Rupture splits the floor under your front line.',
-    stats: [
-      { label: 'Health', value: '2850' },
-      { label: 'Damage', value: '36' },
-    ],
-    sprite: obsidianOverlord,
-    isBoss: true,
-  },
+const stats = (health: number, damage: number) => [
+  { label: 'Health', value: String(health) },
+  { label: 'Damage', value: String(damage) },
 ];
 
-const relicSprite = (file: string, alt: string): Sprite => ({
-  src: reelSquad(file),
-  alt,
-  width: 128,
-  height: 128,
+const hero = (
+  id: string,
+  name: string,
+  role: string,
+  line: string,
+  health: number,
+  damage: number,
+): Hero => ({
+  id,
+  name,
+  role,
+  line,
+  stats: stats(health, damage),
+  portrait: reelSquad(`v12/portraits-deck/${id}.webp`),
+  thumb: reelSquad(`v12/portraits/${id}.webp`),
+  icon: reelSquad(`v12/icons/${id}.webp`),
 });
 
-const fromRoster = (id: string, backdrop: string): ReelSymbol => {
-  const entry = roster.find((item) => item.id === id);
-  if (!entry) throw new Error(`No roster entry "${id}"`);
-  const { name, role, line, stats, sprite, isBoss } = entry;
+/** Names, roles and numbers come from the game's own unit tables. */
+const heroes: Hero[] = [
+  hero(
+    'knight',
+    'Knight',
+    'Tank',
+    'Holds the front line. His shield bash knocks foes back.',
+    95,
+    12,
+  ),
+  hero('archer', 'Archer', 'Burst', 'Fast arrows from afar, and one in four is a crit.', 48, 9),
+  hero(
+    'pyromancer',
+    'Pyromancer',
+    'Magic, area damage',
+    'Lobs fireballs that explode in the middle of the pack.',
+    50,
+    15,
+  ),
+  hero(
+    'cleric',
+    'Cleric',
+    'Sustain',
+    'Heals whoever is hurt worst and smites with holy bolts.',
+    55,
+    7,
+  ),
+  hero('bomber', 'Goblin Bomber', 'Area damage', 'Sprints in and detonates. Yes, himself.', 36, 46),
+  hero(
+    'golem',
+    'Frost Golem',
+    'Tank, control',
+    'A heavy bruiser. Everything near him slows to a crawl.',
+    170,
+    16,
+  ),
+  hero(
+    'totem',
+    'Storm Totem',
+    'Magic, area damage',
+    'Never moves. Chain lightning arcs through whatever does.',
+    80,
+    11,
+  ),
+  hero(
+    'vampire',
+    'Vampire',
+    'Sustain',
+    'Fast and hungry. Heals for half the damage he deals.',
+    62,
+    15,
+  ),
+  hero(
+    'necro',
+    'Necromancer',
+    'Magic, swarm',
+    'Every kill gets back up as a small skeleton on your side.',
+    52,
+    9,
+  ),
+  hero(
+    'stormmage',
+    'Stormmage',
+    'Magic, area damage',
+    'His lightning jumps from foe to foe, so swarms melt.',
+    52,
+    14,
+  ),
+  hero(
+    'assassin',
+    'Assassin',
+    'Burst',
+    'Made for bosses. Crits on 40% of hits and executes the wounded.',
+    56,
+    18,
+  ),
+  hero('monk', 'Monk', 'Tank, breaker', 'Shatters shields and ignores armour.', 118, 14),
+  hero('alchemist', 'Alchemist', 'Debuff', 'Melts enemy armour and stops it growing back.', 54, 11),
+];
+
+const hybrid = (
+  id: string,
+  a: string,
+  b: string,
+  name: string,
+  line: string,
+  health: number,
+  damage: number,
+  glow: string,
+  width: number,
+  height: number,
+  alt: string,
+): Hybrid => {
+  const nameOf = (hero: string) => heroes.find((item) => item.id === hero)?.name ?? hero;
+  const sprite = { src: reelSquad(`v12/hybrids/hybrid_${id}.webp`), alt, width, height };
   return {
     id,
+    a,
+    b,
     name,
-    kind: isBoss ? 'boss' : 'unit',
+    line,
+    glow,
     sprite,
-    card: { name, role, line, stats, sprites: [sprite], backdrop, mirrored: isBoss },
+    card: {
+      name,
+      role: `${nameOf(a)} + ${nameOf(b)}`,
+      line,
+      stats: stats(health, damage),
+      backdrop: ECLIPSE,
+      sprite,
+      kind: 'hybrid',
+    },
   };
 };
 
-const treasure = (
+/** The first one is what the very first pull lands on. */
+const hybrids: Hybrid[] = [
+  hybrid(
+    'inferno',
+    'knight',
+    'pyromancer',
+    'Inferno Paladin',
+    'A flaming cleave, and an aura of fire around him.',
+    155,
+    22,
+    '#ff7a2a',
+    256,
+    244,
+    'Horned paladin with a burning sword',
+  ),
+  hybrid(
+    'stormpaladin',
+    'knight',
+    'stormmage',
+    'Storm Paladin',
+    'A shield that shocks, and arcs that chain onward.',
+    175,
+    22,
+    '#6be6ff',
+    238,
+    256,
+    'Armoured paladin with a shield of lightning',
+  ),
+  hybrid(
+    'thunder',
+    'archer',
+    'totem',
+    'Thunder Sniper',
+    'Piercing arrows that carry chain lightning.',
+    95,
+    18,
+    '#b58cff',
+    256,
+    248,
+    'Hooded sniper with a crackling ballista bow',
+  ),
+  hybrid(
+    'blight',
+    'bomber',
+    'necro',
+    'Blight Bomber',
+    'Detonates, then raises three skeletons.',
+    78,
+    52,
+    '#9dff6b',
+    256,
+    249,
+    'Plague-masked bomber holding a skull of green fire',
+  ),
+  hybrid(
+    'glacier',
+    'golem',
+    'cleric',
+    'Glacier Titan',
+    'Freezes foes and pulses healing to the squad.',
+    240,
+    20,
+    '#8fe3ff',
+    235,
+    256,
+    'Ice giant in vestments swinging a frozen censer',
+  ),
+  hybrid(
+    'bloodarchon',
+    'vampire',
+    'cleric',
+    'Blood Archon',
+    'Drains foes and sends the health back as a wave.',
+    145,
+    19,
+    '#ff5c7a',
+    250,
+    256,
+    'Red-robed archon with a staff trailing blood',
+  ),
+  hybrid(
+    'stormcolossus',
+    'golem',
+    'totem',
+    'Storm Colossus',
+    'Storm fissures that chain between chilled foes.',
+    270,
+    22,
+    '#a98cff',
+    221,
+    256,
+    'Stone colossus wrapped in violet lightning',
+  ),
+  hybrid(
+    'shadowvamp',
+    'assassin',
+    'vampire',
+    'Shadow Vampire',
+    'Lifesteal, and crits that execute from the shadows.',
+    125,
+    25,
+    '#d060ff',
+    256,
+    226,
+    'Winged vampire with two violet blades',
+  ),
+  hybrid(
+    'infernomonk',
+    'pyromancer',
+    'monk',
+    'Inferno Monk',
+    'A blazing palm strike that shreds armour.',
+    165,
+    24,
+    '#ff9838',
+    256,
+    227,
+    'Monk with a fist of fire',
+  ),
+  hybrid(
+    'frostalch',
+    'golem',
+    'alchemist',
+    'Frost Alchemist',
+    'Cryo-acid flasks that freeze and melt at once.',
+    205,
+    19,
+    '#66ffc2',
+    256,
+    247,
+    'Armoured alchemist holding a glowing frost flask',
+  ),
+];
+
+const heroSymbol = (id: string): ReelSymbol => {
+  const entry = heroes.find((item) => item.id === id);
+  if (!entry) throw new Error(`No hero "${id}"`);
+  const { name, role, line, icon, portrait } = entry;
+  return {
+    id,
+    name,
+    kind: 'unit',
+    icon,
+    card: { name, role, line, stats: entry.stats, backdrop: portrait, kind: 'portrait' },
+  };
+};
+
+const special = (
   id: string,
   kind: SymbolKind,
   name: string,
   role: string,
   line: string,
-  sprite: Sprite,
-): ReelSymbol => ({
-  id,
-  name,
-  kind,
-  sprite,
-  card: { name, role, line, stats: [], sprites: [sprite], backdrop: CASTLE },
-});
+  backdrop: string,
+): ReelSymbol => {
+  const icon = reelSquad(`v12/icons/${id}.webp`);
+  return {
+    id,
+    name,
+    kind,
+    icon,
+    card: {
+      name,
+      role,
+      line,
+      stats: [],
+      backdrop,
+      sprite: { src: icon, alt: '', width: 128, height: 128 },
+      kind: 'treasure',
+    },
+  };
+};
 
 const reelSymbols: ReelSymbol[] = [
-  fromRoster('knight', CASTLE),
-  treasure(
-    'gilded-reels',
-    'relic',
-    'Gilded Reels',
-    'Relic',
-    '1 spin in 5 showers you with 6 gold.',
-    relicSprite('v3_relics_gilded_reels.webp', 'Three golden slot reels'),
-  ),
-  fromRoster('storm-mage', CASTLE),
-  fromRoster('cinder-dragon', ABYSS),
-  fromRoster('assassin', ASTRAL),
-  treasure(
+  heroSymbol('knight'),
+  heroSymbol('archer'),
+  heroSymbol('pyromancer'),
+  heroSymbol('bomber'),
+  special(
     'crown',
     'wild',
     'Wild Crown',
     'Wild symbol',
-    'Stands in for any unit. Two Knights and a crown count as three Knights.',
-    relicSprite('v3_icons_crown.webp', 'Golden crown'),
+    'Completes a triple. Two Knights and a crown count as three Knights.',
+    TWILIGHT,
   ),
-  fromRoster('obsidian-overlord', ABYSS),
-  treasure(
-    'phoenix-feather',
+  heroSymbol('cleric'),
+  heroSymbol('golem'),
+  heroSymbol('necro'),
+  heroSymbol('stormmage'),
+  special(
+    'chest',
     'relic',
-    'Phoenix Feather',
-    'Relic',
-    'Your Keep falls, then stands up again and burns every foe.',
-    relicSprite('v3_relics_phoenix.webp', 'Burning phoenix feather'),
+    'Gold Chest',
+    'Treasure',
+    'Bursts into 14 gold and hands you a bonus spin.',
+    TWILIGHT,
   ),
+  heroSymbol('vampire'),
+  heroSymbol('monk'),
+  heroSymbol('totem'),
+  special(
+    'skull',
+    'curse',
+    'Cursed Skull',
+    'Curse',
+    'The price of overclocking the reels. It calls an Ambush Raider down on you.',
+    VOLCANO,
+  ),
+  heroSymbol('assassin'),
+  heroSymbol('alchemist'),
 ];
 
-/** Real fusion from the game. Its two units have to land next to each other. */
-const fusions = [
-  {
-    a: 'knight',
-    b: 'storm-mage',
-    name: 'Storm Paladin',
-    card: {
-      name: 'Storm Paladin',
-      role: 'Hybrid of Knight and Storm Mage',
-      line: 'A shield that shocks whatever it hits, and lightning that jumps on to the next foe.',
-      stats: [
-        { label: 'Health', value: '175' },
-        { label: 'Damage', value: '22' },
-      ],
-      sprites: [stormMage, knight],
-      backdrop: ASTRAL,
-    },
-  },
-];
+const relic = (file: string, name: string, effect: string): Relic => ({
+  name,
+  effect,
+  image: reelSquad(`v12/relics/${file}.webp`),
+});
+
+const RELIC_FILES =
+  'abyss_crown abyssal_lock aegis_psalm arc_reactor berserker blood_pact bone_catapult bone_harv bulwark burst_sigil chalice champ_oath chaos_prism chrono_gear clover compound crit_cascade crown_mag cursed_gold daredevil demon_lever dice disc_lock dividend echo_spin eclipse_shard endless_horde exec_mark fever_coil frost_anchor frost_ring fusion_cat fusion_echo fusion_standard gilded_reels glacier_heart glass_cannon glass_crown grave_bloom grave_shift greel interest lethal_tempo merchant midas midas_curse obsidian_core overdrive overheal pack_instinct phoenix plague_vial prism_mirror ragnarok royal_banner shatterfrost siege_lens skull_crush skull_trans soul_lantern soul_tax sovereign sparks static_field static_trap storm_conduit swarm_bell thorns thunder_core twin vamp_pact vow_brand wild_surge'.split(
+    ' ',
+  );
 
 /**
  * Released games only. The first game with a `showcase` gets the full page;
@@ -304,92 +566,118 @@ export const releasedGames: Game[] = [
     id: 'reel-squad',
     title: 'REEL SQUAD',
     genre: 'Dark-Fantasy Slot Auto-Battler',
-    tagline: 'Spin squads, fuse hybrids, smash bosses!',
+    tagline: 'Spin heroes, fuse hybrids, smash bosses',
     price: '€2.99',
-    image: reelSquad('v3_arena_bg.jpg'),
+    image: reelSquad('v12/store/feature-graphic.webp'),
     demoUrl: undefined,
     storeUrl: undefined,
     showcase: {
       hook: 'Pull the lever. Whatever lands on the reels fights for you.',
-      heroArena: reelSquad('v3_arena_bg.jpg'),
-      heroSquad: { back: stormMage, middle: assassin, front: knight },
+      heroArena: ECLIPSE,
+      heroSquad: { back: stormmage, middle: pyromancer, front: knight },
       heroBoss: cinderDragon,
       arenas: [
         {
-          id: 'castle',
-          name: 'Moonlit Castle',
+          id: 'sanctum',
+          name: 'Twilight Sanctum',
           chapter: 'Chapter 1',
           description:
-            'A torch burns by the gate. The Eclipse Lord lands in front of the violet portal and breathes in.',
-          image: reelSquad('v3_arena_bg.jpg'),
-          field: '#372549',
-          mood: 'arcane',
+            'A moonlit keep with two braziers still burning. The Eclipse Lord comes for it with a Void Nova.',
+          image: TWILIGHT,
+          field: '#1a1128',
+          floor: 6,
+          mood: 'twilight',
           hero: knight,
           boss: eclipseLord,
         },
         {
+          id: 'frostpeak',
+          name: 'Frostpeak Citadel',
+          chapter: 'Chapter 2',
+          description:
+            'An ice fortress under the aurora. The Glacier Sovereign answers fire with a Permafrost Nova.',
+          image: arena('arena_frostpeak'),
+          field: '#0c1a24',
+          floor: 7,
+          mood: 'frost',
+          hero: pyromancer,
+          boss: glacierSovereign,
+        },
+        {
+          id: 'caldera',
+          name: 'Sunken Caldera',
+          chapter: 'Chapter 3',
+          description:
+            'A bridge over a molten rift. The Obsidian Overlord splits the floor with Magma Rupture.',
+          image: arena('arena_caldera'),
+          field: '#210f0a',
+          floor: 11,
+          mood: 'molten',
+          hero: golem,
+          boss: obsidianOverlord,
+        },
+        {
           id: 'astral',
-          name: 'Astral',
+          name: 'Astral Observatory',
           chapter: 'Chapter 4',
           description:
-            'Frost on the stones, golden rings in the sky. The Chrono Seraph walks in holding an hourglass.',
-          image: reelSquad('v3_arena_astral.jpg'),
-          field: '#1b2150',
+            'A star map in a golden window. The Chrono Seraph steps out of it and calls the Starfall Beam.',
+          image: arena('arena_astral'),
+          field: '#0e1326',
+          floor: 11,
           mood: 'stardust',
-          hero: stormMage,
+          hero: assassin,
           boss: chronoSeraph,
         },
         {
           id: 'abyss',
-          name: 'Abyss',
+          name: 'Abyssal Throne',
           chapter: 'Chapter 5',
           description:
-            'Lava runs between the flagstones. The Abyssal Emperor drags a sword taller than your Assassin.',
-          image: reelSquad('v3_arena_abyss.jpg'),
-          field: '#3d0925',
-          mood: 'molten',
-          hero: assassin,
+            'A cathedral with one blood-red window. The Abyssal Emperor ends the run with a Cataclysm Rift.',
+          image: arena('arena_abyss'),
+          field: '#1f0810',
+          floor: 3,
+          mood: 'abyss',
+          hero: cleric,
           boss: abyssalEmperor,
         },
       ],
-      roster,
+      heroes,
       reelSymbols,
-      fusions,
-      relicsTitle: 'Six of the 73 relics',
+      hybrids,
       relics: [
-        {
-          name: 'Twin Lever',
-          effect: '1 spin in 4 brings every unit twice.',
-          image: reelSquad('v3_relics_twin.webp'),
-        },
-        {
-          name: 'Phoenix Feather',
-          effect: 'Your Keep falls, then stands up again and burns every foe.',
-          image: reelSquad('v3_relics_phoenix.webp'),
-        },
-        {
-          name: 'Gilded Reels',
-          effect: '1 spin in 5 showers you with 6 gold.',
-          image: reelSquad('v3_relics_gilded_reels.webp'),
-        },
-        {
-          name: 'Blood Chalice',
-          effect: 'Units heal a quarter of their health on every kill.',
-          image: reelSquad('v3_relics_chalice.webp'),
-        },
-        {
-          name: 'Thunderclap Core',
-          effect: 'Lightning jumps to 3 more foes.',
-          image: reelSquad('v3_relics_thunder_core.webp'),
-        },
-        {
-          name: 'Loaded Dice',
-          effect: 'Nudges the reels towards a triple.',
-          image: reelSquad('v3_relics_dice.webp'),
-        },
+        relic('twin', 'Twin Lever', '1 spin in 4 brings every unit twice.'),
+        relic(
+          'phoenix',
+          'Phoenix Feather',
+          'Your Keep falls, then stands up again and burns every foe.',
+        ),
+        relic('gilded_reels', 'Gilded Reels', '1 spin in 5 showers you with 6 gold.'),
+        relic('chalice', 'Blood Chalice', 'Units heal a quarter of their health on every kill.'),
+        relic('thunder_core', 'Thunderclap Core', 'Lightning jumps to 3 more foes.'),
+        relic('dice', 'Loaded Dice', 'Nudges the reels towards a triple or a hybrid.'),
       ],
-      contents: ['5 chapters', '13 units to spin', '10 hybrid fusions', '73 painted relics'],
-      terms: 'No ads. No real-money gambling. Chapter 1 will be the free demo.',
+      relicWall: RELIC_FILES.map((file) => reelSquad(`v12/relics/${file}.webp`)),
+      footage: {
+        // Cut before the end card: that one says the game is out, and it is not yet.
+        video: reelSquad('v12/video/trailer-16x9-site.mp4'),
+        poster: reelSquad('v12/video/trailer-16x9-poster.webp'),
+        shots: [
+          {
+            image: reelSquad('v12/shots/shot1_combat.webp'),
+            alt: 'Gameplay: heroes fight on the Twilight Sanctum bridge above three spinning reels',
+            caption: 'Twilight Sanctum, reels rolling',
+          },
+          {
+            image: reelSquad('v12/shots/shot5_chapters.webp'),
+            alt: 'Gameplay: the Glacier Sovereign boss fight in Frostpeak, above the reels',
+            caption: 'The Glacier Sovereign in Frostpeak',
+          },
+        ],
+      },
+      contents: ['5 chapters', '13 heroes', '10 hybrid fusions', '73 relics'],
+      terms: 'No ads. No real-money gambling. Chapter\u00a01 will be the free demo.',
     },
   },
 ];

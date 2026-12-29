@@ -1,9 +1,11 @@
-/** Shared canvas toolkit. Colours are sampled from the painted art, see DESIGN_SYSTEM.md. */
-export const FIRE = ['#ffe08a', '#ffa12e', '#ff5a1f'];
-export const ARCANE = ['#f3d2ff', '#dc6cfe', '#9a4bf0'];
-export const LIGHTNING = ['#e6fbff', '#6be6ff', '#2a9dff'];
-export const MOLTEN = ['#ffb08a', '#ff4a3d', '#c8202f'];
-export const STARDUST = ['#fff4cf', '#ffe28a', '#f0b63f'];
+/** Shared canvas toolkit. Colours follow the inked v12 art, see DESIGN_SYSTEM.md. */
+export const FIRE = ['#ffd98a', '#f0862e', '#c93a1a'];
+export const ARCANE = ['#e2cdf2', '#a678d0', '#6c4a9c'];
+export const LIGHTNING = ['#e4fbf8', '#6fd9e0', '#2f93b8'];
+export const MOLTEN = ['#ffb27a', '#e8502a', '#a81e22'];
+export const STARDUST = ['#faf0d8', '#e4be6a', '#c8963e'];
+export const FROST = ['#eef8ff', '#a9d8ea', '#5fc7ae'];
+export const BLOOD = ['#ff9a8c', '#d8283c', '#7c1022'];
 
 export const rand = (min: number, max: number) => min + Math.random() * (max - min);
 export const pick = <T>(list: readonly T[]): T =>
@@ -115,14 +117,17 @@ export class Particles {
       const alpha = Math.min(1, age * 8) * Math.min(1, left * 1.8);
       const s = p.size;
       if (p.shape === 'coin') {
-        // A flat square that flips in the air: hard pixels, like the coins in the game.
+        // A struck coin that flips in the air, with the ink outline of the art.
         const flip = Math.abs(Math.cos(age * 11 + (p.phase ?? 0)));
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = '#8a5512';
-        ctx.fillRect(p.x - (s * flip) / 2, p.y - s / 2 + 2, Math.max(s * flip, 2), s);
-        ctx.fillStyle = flip > 0.75 ? '#ffe08a' : '#f0b63f';
-        ctx.fillRect(p.x - (s * flip) / 2, p.y - s / 2, Math.max(s * flip, 2), s);
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, Math.max((s * flip) / 2, 1), s / 2, 0, 0, 6.2832);
+        ctx.fillStyle = flip > 0.75 ? '#f2d58a' : '#c8963e';
+        ctx.fill();
+        ctx.strokeStyle = '#0b0910';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
         ctx.globalCompositeOperation = 'lighter';
         continue;
       }
@@ -146,7 +151,9 @@ export class Particles {
         ctx.fillRect(p.x - arm, p.y - 0.5, arm * 2, 1);
         ctx.fillRect(p.x - 0.5, p.y - arm, 1, arm * 2);
       } else {
-        ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, s / 2, 0, 6.2832);
+        ctx.fill();
       }
     }
     ctx.globalAlpha = 1;
@@ -154,7 +161,7 @@ export class Particles {
   }
 }
 
-/** Light that spirals into a painted portal. Coordinates are canvas pixels. */
+/** Light that spirals around a point in the painting. Coordinates are canvas pixels. */
 export class Vortex {
   private motes: { angle: number; radius: number; speed: number; width: number; tone: number }[];
 

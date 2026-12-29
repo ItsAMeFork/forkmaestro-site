@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import type { Arena } from '../data/games';
 import { startArenaFx } from '../fx/arenaFx';
 import { useReducedMotion } from '../fx/motion';
@@ -8,7 +8,7 @@ import { SpriteImage } from './SpriteImage';
 export function ArenaSwitcher({ arenas }: { arenas: Arena[] }) {
   const [activeId, setActiveId] = useState(arenas[0]?.id);
   const active = arenas.find((arena) => arena.id === activeId) ?? arenas[0];
-  const mood = active?.mood ?? 'arcane';
+  const mood = active?.mood ?? 'twilight';
 
   const reduced = useReducedMotion();
   const frame = useRef<HTMLDivElement>(null);
@@ -39,7 +39,7 @@ export function ArenaSwitcher({ arenas }: { arenas: Arena[] }) {
     >
       <div className="wrap arenas-grid">
         <div className="arenas-intro" data-reveal>
-          <h2 id="arenas-title">Pick an arena, meet its boss</h2>
+          <h2 id="arenas-title">Five chapters, five bosses</h2>
           <p className="arenas-text" aria-live="polite">
             {active.description}
           </p>
@@ -65,7 +65,7 @@ export function ArenaSwitcher({ arenas }: { arenas: Arena[] }) {
         </fieldset>
 
         <div className="arena-place" data-reveal>
-          <div className="arena-frame tilt" ref={frame}>
+          <div className="arena-frame forged tilt" ref={frame}>
             <div className="arena-window">
               {arenas.map((arena) => (
                 <div
@@ -98,9 +98,10 @@ export function ArenaSwitcher({ arenas }: { arenas: Arena[] }) {
                 data-arena={arena.id}
                 data-active={arena === active || undefined}
                 aria-hidden={arena !== active}
+                style={{ '--floor': `${arena.floor}%` } as CSSProperties}
               >
-                <SpriteImage sprite={arena.boss} className="arena-boss" mirrored />
-                <SpriteImage sprite={arena.hero} className="arena-hero" />
+                <SpriteImage sprite={arena.boss} className="arena-boss" lazy />
+                <SpriteImage sprite={arena.hero} className="arena-hero" lazy />
               </div>
             ))}
           </div>

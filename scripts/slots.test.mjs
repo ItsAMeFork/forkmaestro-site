@@ -8,6 +8,7 @@ const S = {
   assassin: { id: 'assassin', name: 'Assassin', kind: 'unit' },
   dragon: { id: 'dragon', name: 'Cinder Dragon', kind: 'boss' },
   crown: { id: 'crown', name: 'Wild Crown', kind: 'wild' },
+  skull: { id: 'skull', name: 'Cursed Skull', kind: 'curse' },
   relic: { id: 'relic', name: 'Gilded Reels', kind: 'relic' },
 };
 const fusions = [{ a: 'knight', b: 'storm-mage', name: 'Storm Paladin' }];
@@ -27,6 +28,12 @@ test('Storm Paladin needs neighbours, in either order', () => {
   assert.deepEqual(play(S.dragon, S.mage, S.knight).reels, [1, 2]);
   assert.equal(play(S.knight, S.dragon, S.mage).kind, 'plain');
   assert.equal(play(S.knight, S.knight, S.dragon).kind, 'plain');
+});
+test('a cursed skull never completes or fuses anything, but it does get a mention', () => {
+  assert.equal(play(S.knight, S.skull, S.knight).kind, 'plain');
+  assert.equal(play(S.knight, S.skull, S.mage).kind, 'plain');
+  assert.match(play(S.knight, S.assassin, S.skull).text, /Ambush Raider/);
+  assert.equal(play(S.skull, S.relic, S.crown).lead, 'skull');
 });
 test('every possible row has a lead that landed, a title and a text', () => {
   const all = Object.values(S);

@@ -1,6 +1,5 @@
 import { approach, runWhileVisible } from './motion';
 import {
-  ARCANE,
   createSurface,
   drawGlow,
   FIRE,
@@ -8,6 +7,7 @@ import {
   Particles,
   pick,
   rand,
+  STARDUST,
   Vortex,
 } from './particles';
 
@@ -35,11 +35,13 @@ export type PlaneName = keyof typeof PLANES;
 const NAMES = Object.keys(PLANES) as PlaneName[];
 
 /** Points in the art, as fractions of the picture they are painted in. */
-const FLAME_TIP = [0.07, 0.69] as const;
-const FLAME_MOUTH = [0.24, 0.58] as const;
-const ORB = [0.845, 0.235] as const;
-const PORTAL = [0.91, 0.47] as const;
-const TORCH = [0.168, 0.48] as const;
+const FLAME_TIP = [0.04, 0.66] as const;
+const FLAME_MOUTH = [0.23, 0.45] as const;
+const ORB = [0.87, 0.21] as const;
+const FIREBALL = [0.78, 0.33] as const;
+const SUN = [0.507, 0.2] as const;
+/** Radius of the black sun, as a fraction of the width of its canvas. */
+const SUN_RADIUS = 0.158;
 
 const snap = (value: number) => {
   const dpr = window.devicePixelRatio || 1;
@@ -67,7 +69,7 @@ function paintMist() {
       const reach = Math.random() * 2 - 1;
       const size = rand(22, 46) * (1 - Math.abs(reach) * 0.5);
       const x = 160 + reach * 108;
-      drawGlow(ctx, '#b9a4c9', x, 50 + rand(-12, 14), size * 1.4, size * 0.72, 0.16);
+      drawGlow(ctx, '#7a6a96', x, 50 + rand(-12, 14), size * 1.4, size * 0.72, 0.16);
     }
   }
   return bank;
@@ -88,7 +90,7 @@ function bolt(ctx: CanvasRenderingContext2D, from: Point, to: Point, rough: numb
 
 export function startHeroStage(el: HeroElements, reduced: boolean) {
   // Rest layout, measured on resize only. offset* ignores transforms, so this never drifts.
-  let boxes: Record<'sky' | 'boss' | 'back', Box> | null = null;
+  let boxes: Record<'sky' | 'boss' | 'back' | 'middle', Box> | null = null;
   /** Sideways slide relative to a 1440px scene. */
   let reach = 1;
   const boxOf = (plane: HTMLElement, selector: string): Box => {
@@ -106,6 +108,7 @@ export function startHeroStage(el: HeroElements, reduced: boolean) {
       sky: boxOf(el.planes.sky, '.scene-stage'),
       boss: boxOf(el.planes.boss, '.sprite'),
       back: boxOf(el.planes.back, '.sprite'),
+      middle: boxOf(el.planes.middle, '.sprite'),
     };
   }
 
@@ -141,7 +144,10 @@ export function startHeroStage(el: HeroElements, reduced: boolean) {
   };
 
   /** Same maths as the CSS transforms, so effects stay glued to the art while it tilts. */
-  const project = (name: 'sky' | 'boss' | 'back', [fx, fy]: readonly [number, number]): Point => {
+  const project = (
+    name: 'sky' | 'boss' | 'back' | 'middle',
+    [fx, fy]: readonly [number, number],
+  ): Point => {
     const box = (boxes as NonNullable<typeof boxes>)[name];
     const { z } = PLANES[name];
     const slid = offset(name);
@@ -193,8 +199,9 @@ export function startHeroStage(el: HeroElements, reduced: boolean) {
     const tip = project('boss', FLAME_TIP);
     const mouth = project('boss', FLAME_MOUTH);
     const orb = project('back', ORB);
-    const gate = project('sky', PORTAL);
-    const torch = project('sky', TORCH);
+    const sun = project('sky', SUN);
+    const fireball = project('middle', FIREBALL);
+    const cast = boxes.middle.w;
 
     particles.emit('fire', small ? 34 : 64, dt, () => {
       const t = Math.random();
@@ -226,46 +233,45 @@ export function startHeroStage(el: HeroElements, reduced: boolean) {
         color: pick(LIGHTNING),
       };
     });
-    particles.emit('gate', small ? 9 : 20, dt, () => ({
+    // Sparks fly off the Pyromancer's hand.
+    particles.emit('fireball', small ? 10 : 20, dt, () => ({
       shape: 'ember',
-      x: gate.x + rand(-0.04, 0.03) * (boxes?.sky.w ?? 0),
-      y: gate.y + rand(-0.15, 0.15) * (boxes?.sky.w ?? 0),
-      vx: rand(-58, -12),
-      vy: rand(-26, 12),
-      sway: 22,
-      size: rand(1.2, 3.2),
-      life: rand(2.4, 5),
-      color: pick(ARCANE),
+      x: fireball.x + rand(-0.1, 0.14) * cast,
+      y: fireball.y + rand(-0.1, 0.1) * cast,
+      vx: rand(6, 60),
+      vy: rand(-66, -14),
+      sway: 18,
+      size: rand(1.2, 3),
+      life: rand(0.6, 1.7),
+      color: pick(FIRE),
     }));
-    if (torch.x > 0) {
-      particles.emit('torch', 9, dt, () => ({
-        shape: 'ember',
-        x: torch.x + rand(-9, 9),
-        y: torch.y + rand(-12, 6),
-        vx: rand(-6, 10),
-        vy: rand(-62, -24),
-        sway: 14,
-        size: rand(1.2, 2.6),
-        life: rand(0.7, 1.7),
-        color: pick(FIRE),
-      }));
-    }
+    // Ash and gold dust rain out of the eclipse over the whole stage.
+    particles.emit('ash', small ? 10 : 22, dt, () => ({
+      shape: 'ember',
+      x: sun.x + rand(-0.55, 0.55) * width,
+      y: rand(-0.02, 0.6) * height,
+      vx: rand(-26, 10),
+      vy: rand(10, 40),
+      sway: 20,
+      size: rand(1, 2.6),
+      life: rand(3, 6),
+      color: pick(Math.random() < 0.6 ? FIRE : STARDUST),
+    }));
     particles.step(dt);
     vortex.step(dt);
     if (!paint) return;
 
     portal.clear();
-    vortex.draw(
-      portal.ctx,
-      ARCANE,
-      {
-        x: portal.width / 2,
-        y: portal.height / 2,
-        rx: portal.width * 0.21,
-        ry: portal.height * 0.29,
-      },
-      time,
-    );
+    const centre = portal.width / 2;
+    const radius = portal.width * SUN_RADIUS;
+    const corona = { x: centre, y: centre, rx: radius * 1.9, ry: radius * 1.9 };
+    vortex.draw(portal.ctx, FIRE, corona, time, 0.5);
+    // The sun itself stays black: the light only circles around it.
+    portal.ctx.globalCompositeOperation = 'destination-out';
+    portal.ctx.beginPath();
+    portal.ctx.arc(centre, centre, radius, 0, 6.2832);
+    portal.ctx.fill();
+    portal.ctx.globalCompositeOperation = 'source-over';
 
     front.clear();
     // Mist rolls over the flagstones, behind the light.
@@ -286,13 +292,13 @@ export function startHeroStage(el: HeroElements, reduced: boolean) {
       0.09 * Math.sin(time * 12.7 + 1) +
       0.06 * Math.sin(time * 23);
     const fire = { x: (tip.x + mouth.x) / 2, y: (tip.y + mouth.y) / 2 };
-    drawGlow(ctx, '#ff7a1f', fire.x, fire.y, 190 * unit, 160 * unit, 0.62 * flicker);
-    drawGlow(ctx, '#ff9a3c', fire.x, height * 0.94, 270 * unit, 52 * unit, 0.46 * flicker);
-    if (torch.x > 0) drawGlow(ctx, '#ff9a3c', torch.x, torch.y, 90, 90, 0.26 * flicker);
+    drawGlow(ctx, '#e8641f', fire.x, fire.y, 190 * unit, 160 * unit, 0.62 * flicker);
+    drawGlow(ctx, '#f0862e', fire.x, height * 0.92, 270 * unit, 52 * unit, 0.46 * flicker);
+    drawGlow(ctx, '#f0862e', fireball.x, fireball.y, cast * 0.4, cast * 0.34, 0.4 * flicker);
 
     drawGlow(
       ctx,
-      '#4cc8ff',
+      '#4fb8cc',
       orb.x,
       orb.y,
       orbSize * 2.4,
@@ -315,11 +321,11 @@ export function startHeroStage(el: HeroElements, reduced: boolean) {
       };
       bolt(ctx, orb, end, orbSize * 0.17);
       ctx.globalAlpha = 0.45;
-      ctx.strokeStyle = '#2a9dff';
+      ctx.strokeStyle = '#2f93b8';
       ctx.lineWidth = 4;
       ctx.stroke();
       ctx.globalAlpha = 0.95;
-      ctx.strokeStyle = '#e6fbff';
+      ctx.strokeStyle = '#e4fbf8';
       ctx.lineWidth = 1.4;
       ctx.stroke();
     }

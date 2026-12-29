@@ -23,7 +23,7 @@ export function Releases({ games }: { games: Game[] }) {
             <h2 id="releases-title">Next Releases</h2>
             <p>The next game takes this slot on the day you can play it.</p>
           </div>
-          <div data-reveal>
+          <div className="reel-lip forged" data-reveal>
             <p className="next-reel" data-text="Coming later">
               Coming later
             </p>

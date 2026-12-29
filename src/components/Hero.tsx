@@ -63,14 +63,16 @@ export function Hero({ game, showcase }: { game: Game; showcase: Showcase }) {
           <div className="hero-title">
             <h1 id="game-title">
               {game.title.split(' ').map((word) => (
-                <span key={word}>{word} </span>
+                <span key={word} data-text={word}>
+                  {word}{' '}
+                </span>
               ))}
             </h1>
             <p>{game.genre}</p>
           </div>
         </div>
         <div className="plane" ref={bossPlane}>
-          <SpriteImage sprite={showcase.heroBoss} className="hero-boss" mirrored />
+          <SpriteImage sprite={showcase.heroBoss} className="hero-boss" />
         </div>
         <div className="plane" ref={backPlane}>
           <SpriteImage sprite={back} className="hero-back" />

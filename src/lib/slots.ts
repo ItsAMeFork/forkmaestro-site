@@ -1,5 +1,5 @@
 /** Rules of the reel toy. They follow the game: crowns are wild, fusions need neighbours. */
-export type SymbolKind = 'unit' | 'boss' | 'relic' | 'wild';
+export type SymbolKind = 'unit' | 'boss' | 'curse' | 'relic' | 'wild';
 
 export interface SlotSymbol {
   id: string;
@@ -30,6 +30,7 @@ const list = (names: string[]) =>
 export function evaluate(row: SlotSymbol[], fusions: Fusion[]): Outcome {
   const units = row.filter((s) => s.kind === 'unit');
   const bosses = row.filter((s) => s.kind === 'boss');
+  const curse = row.find((s) => s.kind === 'curse');
   const crowns = row.filter((s) => s.kind === 'wild');
   const first = row[0] as SlotSymbol;
   const all = [0, 1, 2];
@@ -64,7 +65,9 @@ export function evaluate(row: SlotSymbol[], fusions: Fusion[]): Outcome {
       text:
         first.kind === 'boss'
           ? 'Three at once. In the game you only have to face one.'
-          : 'Three in a row. Your Keep has never looked richer.',
+          : first.kind === 'curse'
+            ? 'Three curses in a row. In the game, each one calls an Ambush Raider.'
+            : 'Three in a row. Your Keep has never looked richer.',
     };
   }
   for (const left of [0, 1]) {
@@ -101,16 +104,18 @@ export function evaluate(row: SlotSymbol[], fusions: Fusion[]): Outcome {
       title: units.length === 3 ? 'Full squad' : `${list(names)}`,
       text: boss
         ? `${boss.name} is waiting for ${units.length > 1 ? 'them' : 'you'}.`
-        : units.length === 3
-          ? `${list(names)} all fight for you.`
-          : `${units.length > 1 ? 'They fight' : 'Ready to fight'} for you. Pull again for more.`,
+        : curse
+          ? `The ${curse.name} calls an Ambush Raider. ${units.length > 1 ? 'They' : list(names)} will have to deal with it.`
+          : units.length === 3
+            ? `${list(names)} all fight for you.`
+            : `${units.length > 1 ? 'They fight' : 'Ready to fight'} for you. Pull again for more.`,
     };
   }
   const boss = bosses[0];
   return {
     ...plain,
-    lead: (boss ?? row.find((s) => s.kind === 'relic') ?? first).id,
-    title: boss ? 'Boss ambush' : 'All treasure',
+    lead: (boss ?? curse ?? row.find((s) => s.kind === 'relic') ?? first).id,
+    title: boss ? 'Boss ambush' : curse ? 'Ambush' : 'All treasure',
     text: 'Nobody showed up to fight for you. Pull again.',
   };
 }

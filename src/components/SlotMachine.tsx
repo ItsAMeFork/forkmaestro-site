@@ -5,14 +5,14 @@ import { useReducedMotion } from '../fx/motion';
 import { evaluate, fusionRow, type Outcome, roll } from '../lib/slots';
 import { UnitCard } from './UnitCard';
 
-const FACES = 8; // Pictures per drum. styles.css places them 45 degrees apart.
+const FACES = 16; // Medallions per drum. --radius in styles.css depends on this number.
 const STEP = 360 / FACES;
 const REELS = [0, 1, 2];
-const START = ['assassin', 'knight', 'crown'];
+const START = ['archer', 'knight', 'crown'];
 
 /** Seconds until each reel slams home, and how far it travels. */
 const STOPS = [1.05, 1.55, 2.15];
-const TURNS = [3, 5, 7];
+const TURNS = [2, 3, 4];
 const SPIN_UP = 0.28;
 const SETTLE = 0.42;
 
@@ -27,22 +27,18 @@ function reelAt(t: number, from: number, to: number, stop: number) {
   return t < SPIN_UP ? from + (speed * t * t) / (2 * SPIN_UP) : from + speed * (t - SPIN_UP / 2);
 }
 
-/** Vertical smear of a sprite, painted once: motion blur without a live filter. */
+/** Vertical smear of a medallion, painted once: motion blur without a live filter. */
 function useSmears(symbols: ReelSymbol[]) {
   const [smears, setSmears] = useState<Record<string, string>>({});
   useEffect(() => {
     let alive = true;
-    for (const { id, sprite, kind } of symbols) {
+    for (const { id, icon } of symbols) {
       const image = new Image();
       image.onload = () => {
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = 96;
         const ctx = canvas.getContext('2d');
         if (!ctx || !alive) return;
-        if (kind === 'boss') {
-          ctx.translate(96, 0);
-          ctx.scale(-1, 1);
-        }
         const height = (96 * image.height) / image.width;
         for (let i = -22; i <= 22; i++) {
           ctx.globalAlpha = 0.13 * (1 - Math.abs(i) / 24);
@@ -60,7 +56,7 @@ function useSmears(symbols: ReelSymbol[]) {
         ctx.fillRect(0, 0, 96, 96);
         setSmears((all) => ({ ...all, [id]: canvas.toDataURL() }));
       };
-      image.src = sprite.src;
+      image.src = icon;
     }
     return () => {
       alive = false;
@@ -77,7 +73,7 @@ interface Result {
 }
 
 export function SlotMachine({ showcase }: { showcase: Showcase }) {
-  const { reelSymbols: symbols, fusions, roster } = showcase;
+  const { reelSymbols: symbols, hybrids, heroes } = showcase;
   const reduced = useReducedMotion();
   const smears = useSmears(symbols);
   const indexOf = (id: string) =>
@@ -93,7 +89,7 @@ export function SlotMachine({ showcase }: { showcase: Showcase }) {
   const [result, setResult] = useState<Result>({
     kind: 'plain',
     title: 'Three reels, one squad',
-    text: 'Line up three of a kind, or land a Knight next to a Storm Mage.',
+    text: 'Line up three of a kind, or land two heroes that fuse.',
     card: knight.card,
   });
 
@@ -200,8 +196,8 @@ export function SlotMachine({ showcase }: { showcase: Showcase }) {
 
   const settle = (ids: string[]) => {
     const row = ids.map((id) => symbols[indexOf(id)] as ReelSymbol);
-    const outcome = evaluate(row, fusions);
-    const fused = fusions.find((f) => f.name === outcome.fusion?.name);
+    const outcome = evaluate(row, hybrids);
+    const fused = hybrids.find((f) => f.name === outcome.fusion?.name);
     const lead = symbols[indexOf(outcome.lead)] as ReelSymbol;
     setSpinning(false);
     setPicked(fused ? null : lead.id);
@@ -232,9 +228,9 @@ export function SlotMachine({ showcase }: { showcase: Showcase }) {
   const spin = () => {
     if (spinning) return;
     // The first pull always shows the fusion, because that is the idea of the game.
-    const fusion = fusions[0];
+    const fusion = hybrids[0];
     const ids =
-      pulls.current++ === 0 && fusion ? fusionRow(fusion, 'cinder-dragon') : roll(symbols, fusions);
+      pulls.current++ === 0 && fusion ? fusionRow(fusion, 'chest') : roll(symbols, hybrids);
     if (reduced) {
       ids.forEach((id, reel) => {
         turn(reel, indexOf(id));
@@ -282,9 +278,9 @@ export function SlotMachine({ showcase }: { showcase: Showcase }) {
         </h2>
 
         <div className="cabinet-place" data-reveal>
-          <div className="cabinet" ref={cabinet} data-result="off">
+          <div className="cabinet forged" ref={cabinet} data-result="off">
             <div className="bulbs" aria-hidden="true">
-              {Array.from({ length: 13 }, (_, i) => (
+              {Array.from({ length: 17 }, (_, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of identical lamps
                 <span key={i} style={{ animationDelay: `${(i % 4) * 110}ms` }} />
               ))}
@@ -315,11 +311,11 @@ export function SlotMachine({ showcase }: { showcase: Showcase }) {
                         }}
                       >
                         <img
-                          className={symbol.kind === 'boss' ? 'face-art mirrored' : 'face-art'}
-                          src={symbol.sprite.src}
+                          className="face-art"
+                          src={symbol.icon}
                           alt=""
-                          width={symbol.sprite.width}
-                          height={symbol.sprite.height}
+                          width={128}
+                          height={128}
                           draggable={false}
                         />
                         {smears[symbol.id] && (
@@ -353,7 +349,7 @@ export function SlotMachine({ showcase }: { showcase: Showcase }) {
               </div>
               <button
                 type="button"
-                className="key key-gold spin"
+                className="key key-crimson spin"
                 aria-disabled={spinning}
                 onClick={spin}
               >
@@ -365,12 +361,12 @@ export function SlotMachine({ showcase }: { showcase: Showcase }) {
         </div>
 
         <div className="unit-place" data-reveal>
-          <UnitCard card={result.card} waiting={spinning ? crown.sprite : null} />
+          <UnitCard card={result.card} waiting={spinning ? crown.icon : null} />
         </div>
 
         <fieldset className="roster-names" data-reveal>
-          <legend className="sr-only">Choose a unit or boss to read about</legend>
-          {roster.map((item) => (
+          <legend className="sr-only">Choose a hero to read about</legend>
+          {heroes.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -379,13 +375,7 @@ export function SlotMachine({ showcase }: { showcase: Showcase }) {
               aria-pressed={item.id === picked}
               onClick={() => choose(item.id)}
             >
-              <img
-                className={item.isBoss ? 'mirrored' : undefined}
-                src={item.sprite.src}
-                alt=""
-                width={item.sprite.width}
-                height={item.sprite.height}
-              />
+              <img src={item.thumb} alt="" width={256} height={340} loading="lazy" />
               <span>{item.name}</span>
             </button>
           ))}
