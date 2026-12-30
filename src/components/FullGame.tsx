@@ -15,12 +15,16 @@ export function FullGame({ game, showcase }: { game: Game; showcase: Showcase })
                 <li key={item}>{item}</li>
               ))}
             </ul>
+            <p className="game-description">
+              Eclipse Legends is a dark-fantasy slot auto-battler. Pull the lever, send your heroes
+              onto the battlefield, and fuse them into powerful hybrids to defeat the Eclipse Lord.
+            </p>
             <p className="terms">{showcase.terms}</p>
           </div>
           <div className="price-art">
             <img
               src={game.image}
-              alt="REEL SQUAD key art: a flaming paladin and an assassin face the Eclipse Lord under a black sun"
+              alt="Eclipse Legends key art: a flaming paladin and an assassin face the Eclipse Lord under a black sun"
               width={1024}
               height={500}
               loading="lazy"

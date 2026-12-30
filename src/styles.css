@@ -1967,3 +1967,43 @@ a {
     transition-delay: 0s !important;
   }
 }
+
+/* Eclipse Legends logo */
+.hero-title h1 img.hero-logo {
+  display: block;
+  width: auto;
+  height: min(300px, 36cqh, 62cqw);
+  max-width: 88cqw;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+@media (min-width: 900px) {
+  .hero-title h1 img.hero-logo {
+    height: min(380px, 48cqh);
+  }
+
+  .hero-title {
+    top: max(56px, 5cqh);
+  }
+}
+
+.game-description {
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+
+.invite-banner {
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 32px));
+  padding: 14px 18px;
+  border: 1px solid #c8963e;
+  border-radius: 6px;
+  background: #140e1c;
+  color: #f8e8be;
+  text-align: center;
+}

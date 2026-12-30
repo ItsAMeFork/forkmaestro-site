@@ -1,6 +1,6 @@
 # ForkMaestro site
 
-Showcase for released ForkMaestro games, with REEL SQUAD as the featured title. Vite + React + TypeScript, static output.
+Showcase for released ForkMaestro games, with Eclipse Legends as the featured title. Vite + React + TypeScript, static output.
 
 ```bash
 npm install

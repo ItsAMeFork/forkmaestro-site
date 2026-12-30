@@ -20,7 +20,7 @@ export function Footage({ showcase }: { showcase: Showcase }) {
                 controls
                 playsInline
                 preload="none"
-                aria-label="REEL SQUAD gameplay trailer, 34 seconds, music only"
+                aria-label="Eclipse Legends gameplay trailer, 34 seconds, music only"
               />
             </div>
             <figcaption>Gameplay trailer, 34 seconds, with music</figcaption>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArenaSwitcher } from './components/ArenaSwitcher';
 import { Footage } from './components/Footage';
 import { Footer } from './components/Footer';
@@ -10,6 +11,20 @@ import { Relics } from './components/Relics';
 import { SlotMachine } from './components/SlotMachine';
 import { releasedGames } from './data/games';
 import { useReveal } from './fx/useReveal';
+
+function FriendInvite() {
+  const [code] = useState(() => {
+    const value = new URLSearchParams(window.location.search).get('addfriend') ?? '';
+    return /^[A-Za-z0-9]{4,16}$/.test(value) ? value.toUpperCase() : '';
+  });
+  if (!code) return null;
+  return (
+    <aside className="invite-banner" role="status">
+      A friend invited you to Eclipse Legends. Add them in the game with Friend Code{' '}
+      <strong>{code}</strong>.
+    </aside>
+  );
+}
 
 export function App() {
   useReveal();
@@ -36,6 +51,7 @@ export function App() {
         )}
         <Releases games={others} />
       </main>
+      <FriendInvite />
       <Footer />
     </>
   );

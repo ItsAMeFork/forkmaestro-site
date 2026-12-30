@@ -1,7 +1,8 @@
+import { assetBase } from '../lib/base';
 import type { ArenaMood } from '../fx/arenaFx';
 import type { Fusion, SymbolKind } from '../lib/slots';
 
-const reelSquad = (file: string) => `${import.meta.env.BASE_URL}assets/reel-squad/${file}`;
+const reelSquad = (file: string) => `${assetBase}assets/reel-squad/${file}`;
 
 export interface Sprite {
   src: string;
@@ -564,11 +565,11 @@ const RELIC_FILES =
 export const releasedGames: Game[] = [
   {
     id: 'reel-squad',
-    title: 'REEL SQUAD',
+    title: 'ECLIPSE LEGENDS',
     genre: 'Dark-Fantasy Slot Auto-Battler',
     tagline: 'Spin heroes, fuse hybrids, smash bosses',
     price: '€2.99',
-    image: reelSquad('v12/store/feature-graphic.webp'),
+    image: reelSquad('v12/store/eclipse-legends-feature-graphic.webp'),
     demoUrl: undefined,
     storeUrl: undefined,
     showcase: {
@@ -661,8 +662,8 @@ export const releasedGames: Game[] = [
       relicWall: RELIC_FILES.map((file) => reelSquad(`v12/relics/${file}.webp`)),
       footage: {
         // Cut before the end card: that one says the game is out, and it is not yet.
-        video: reelSquad('v12/video/trailer-16x9-site.mp4'),
-        poster: reelSquad('v12/video/trailer-16x9-poster.webp'),
+        video: reelSquad('v12/video/eclipse-legends-trailer-16x9.mp4'),
+        poster: reelSquad('v12/video/eclipse-legends-trailer-poster.webp'),
         shots: [
           {
             image: reelSquad('v12/shots/shot1_combat.webp'),

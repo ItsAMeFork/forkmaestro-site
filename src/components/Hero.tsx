@@ -1,3 +1,4 @@
+import { assetBase } from '../lib/base';
 import { useEffect, useRef } from 'react';
 import type { Game, Showcase } from '../data/games';
 import { startHeroStage } from '../fx/heroStage';
@@ -50,7 +51,7 @@ export function Hero({ game, showcase }: { game: Game; showcase: Showcase }) {
   }, [reduced]);
 
   return (
-    <section className="hero" aria-labelledby="game-title">
+    <section id="eclipse-legends" className="hero" aria-labelledby="game-title">
       <div className="scene" ref={scene}>
         <div className="plane" ref={sky}>
           <div className="scene-stage">
@@ -62,11 +63,13 @@ export function Hero({ game, showcase }: { game: Game; showcase: Showcase }) {
         <div className="plane" ref={title}>
           <div className="hero-title">
             <h1 id="game-title">
-              {game.title.split(' ').map((word) => (
-                <span key={word} data-text={word}>
-                  {word}{' '}
-                </span>
-              ))}
+              <img
+                className="hero-logo"
+                src={`${assetBase}assets/reel-squad/v12/store/eclipse-legends-logo.webp`}
+                alt={game.title}
+                width={1024}
+                height={764}
+              />
             </h1>
             <p>{game.genre}</p>
           </div>
