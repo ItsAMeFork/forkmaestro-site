@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Eclipse Legends Android playtest | ForkMaestro</title>
+  <meta name="description" content="Download and install the Eclipse Legends Android playtest." />
+  <meta name="theme-color" content="#0b0910" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/reel-squad/v12/store/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/reel-squad/v12/store/icon-192.png" />
+  <style>
+    @font-face { font-family: "Cinzel"; src: url("/assets/reel-squad/v12/fonts/Cinzel-VariableFont_wght.woff") format("woff"); font-weight: 400 900; font-display: swap; }
+    @font-face { font-family: "Cormorant Garamond"; src: url("/assets/reel-squad/v12/fonts/CormorantGaramond-VariableFont_wght.woff") format("woff"); font-weight: 300 700; font-display: swap; }
+    :root {
+      --ink: #0b0910; --ink-deep: #06040b; --iron: #110d18; --iron-lit: #1b1525;
+      --parchment: #f2e6cf; --muted: #cbbca6; --brass: #c8963e; --brass-lit: #e4be6a;
+      --gold: #f2d58a; --brass-deep: #8c662c; --crimson: #b81d34; --crimson-deep: #7c1022;
+      --display: "Cinzel", Georgia, serif; --text: "Cormorant Garamond", Georgia, serif;
+      --stud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1l6 6-6 6-6-6z' fill='%23a87830' stroke='%230b0910' stroke-width='1.6'/%3E%3Cpath d='M7 2.6L11.4 7H2.6z' fill='%23f2d58a'/%3E%3C/svg%3E");
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--ink); color-scheme: dark; }
+    body { margin: 0; background: linear-gradient(rgb(11 9 16 / .58), rgb(11 9 16 / .9)), url("/assets/reel-squad/v12/arenas/arena_sanctum.webp") center top / cover no-repeat fixed; color: var(--parchment); font: 600 21px/1.35 var(--text); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; }
+    header { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; max-width: 1040px; margin: auto; padding: 20px 24px; font: 700 14px/1.4 var(--display); letter-spacing: .12em; }
+    a { color: var(--gold); text-underline-offset: 4px; }
+    .brand { text-decoration: none; }
+    main { position: relative; max-width: 740px; margin: 16px auto 24px; padding: 32px 48px 40px; border: 1px solid var(--brass); border-radius: 5px; background: linear-gradient(rgb(27 21 37 / .96), rgb(17 13 24 / .96) 45%, rgb(10 8 16 / .97)); box-shadow: 0 0 0 2px var(--ink-deep), 0 0 0 3px var(--brass-deep), 0 18px 44px rgb(0 0 0 / .6); }
+    main::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgb(200 150 62 / .42); border-radius: 2px; pointer-events: none; }
+    main::after { content: ""; position: absolute; inset: -3px; background: var(--stud) 0 0 / 16px no-repeat, var(--stud) 100% 0 / 16px no-repeat, var(--stud) 0 100% / 16px no-repeat, var(--stud) 100% 100% / 16px no-repeat; pointer-events: none; }
+    h1 { margin: 0; text-align: center; line-height: 0; }
+    .logo { display: block; width: 300px; max-width: 80%; height: auto; margin: 0 auto; }
+    h2 { margin: 0 0 16px; color: var(--gold); font: 700 23px/1.3 var(--display); }
+    p { margin: 10px 0; }
+    .intro { text-align: center; color: var(--gold); font: 700 15px/1.5 var(--display); text-transform: uppercase; letter-spacing: .16em; margin-top: 12px; }
+    .download { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 70px; margin: 26px 0 12px; padding: 14px 20px; border: 1px solid var(--brass-lit); border-radius: 4px; background: linear-gradient(var(--crimson), var(--crimson-deep)); box-shadow: inset 0 1px 0 rgb(250 240 216 / .3), 0 0 0 2px var(--ink-deep), 0 0 0 3px var(--brass-deep), 0 6px 0 3px #3a0711, 0 14px 24px rgb(0 0 0 / .5); color: #faf0d8; font: 700 22px/1.2 var(--display); letter-spacing: .05em; text-align: center; text-decoration: none; text-shadow: 0 2px 2px rgb(6 4 11 / .7); }
+    .download:hover { filter: brightness(1.15); }
+    .download:active { transform: translateY(3px); }
+    a:focus-visible { outline: 3px solid var(--gold); outline-offset: 6px; }
+    .download svg { width: 26px; height: 26px; flex: none; }
+    .details { text-align: center; color: var(--muted); font-size: 19px; }
+    .update { margin: 24px 0; padding: 14px 18px; border: 1px solid rgb(200 150 62 / .42); border-radius: 4px; background: rgb(6 4 11 / .5); text-align: center; }
+    .update p { margin: 0; }
+    .version { color: var(--gold); font-weight: 700; }
+    ol { margin: 0; padding-left: 28px; }
+    li { padding-left: 5px; margin: 10px 0; }
+    li::marker { color: var(--gold); font-family: var(--display); }
+    section { border-top: 1px solid rgb(200 150 62 / .35); margin-top: 26px; padding-top: 26px; }
+    .feedback p { color: var(--muted); }
+    footer { text-align: center; padding: 18px 24px 28px; font: 700 14px/1.5 var(--display); letter-spacing: .08em; background: linear-gradient(transparent, rgb(6 4 11 / .85)); }
+    @media (max-width: 560px) {
+      body { font-size: 20px; background-attachment: scroll; }
+      header { padding: 16px 18px; font-size: 12px; }
+      main { margin: 6px 16px 22px; padding: 26px 24px 28px; }
+      .logo { width: 230px; }
+      h2 { font-size: 20px; }
+      .download { font-size: 19px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .download:active { transform: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">FORKMAESTRO</a>
+    <a href="/eclipse-legends/">About Eclipse Legends</a>
+  </header>
+  <main>
+    <h1><img class="logo" src="/assets/reel-squad/v12/store/eclipse-legends-logo.webp" width="1024" height="764" alt="Eclipse Legends" /></h1>
+    <p class="intro">Android playtest</p>
+    <a class="download" href="https://github.com/ItsAMeFork/reel-squad-ota/releases/download/apk-playtest/Eclipse-Legends-playtest.apk" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg>
+      Download APK
+    </a>
+    <p class="details">Android 8.0 or newer · 26 MB</p>
+    <div class="update">
+      <p class="version">Current version: <span id="version">12.7.0</span></p>
+      <p>The game updates itself on first launch, so stay connected to the internet when you first open it.</p>
+    </div>
+    <section aria-labelledby="install">
+      <h2 id="install">How to install</h2>
+      <ol>
+        <li>Open this page on your Android phone and tap <strong>Download APK</strong>.</li>
+        <li>Allow your browser or file manager to <strong>install from unknown sources</strong>. If Android asks, open its settings, turn on <strong>Allow from this source</strong>, then go back.</li>
+        <li>Open the downloaded <strong>Eclipse-Legends-playtest.apk</strong> file from your notifications or Downloads, tap <strong>Install</strong>, and then open the game.</li>
+      </ol>
+    </section>
+    <section class="feedback" aria-labelledby="bugs">
+      <h2 id="bugs">Found a bug?</h2>
+      <p>Send feedback to the developer who invited you, with a screenshot and what you were doing when it happened.</p>
+    </section>
+  </main>
+  <footer>ForkMaestro</footer>
+  <script>
+    fetch("https://raw.githubusercontent.com/ItsAMeFork/reel-squad-ota/main/version.json", { cache: "no-cache" })
+      .then(function (response) { if (!response.ok) throw new Error("Version unavailable"); return response.json(); })
+      .then(function (data) {
+        if (typeof data.version === "string" && /^[0-9]+\.[0-9]+\.[0-9]+$/.test(data.version)) {
+          document.getElementById("version").textContent = data.version;
+        }
+      })
+      .catch(function () {});
+  </script>
+</body>
+</html>
