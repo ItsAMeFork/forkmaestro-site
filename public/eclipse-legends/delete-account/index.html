@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Delete your Eclipse Legends account</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0a0810; color: #f2e6cf; font-family: Georgia, 'Times New Roman', serif; line-height: 1.55; }
+  main { max-width: 680px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 26px; color: #f2d58a; letter-spacing: .04em; margin: 0 0 6px; }
+  h2 { font-size: 18px; color: #f2d58a; margin: 28px 0 8px; }
+  .sub { color: #b8a88c; margin: 0 0 18px; }
+  a { color: #e8c468; }
+  .card { border: 1.5px solid #8c662c; border-radius: 6px; padding: 16px; background: linear-gradient(180deg, #1b1525, #110d18); margin-top: 14px; }
+  label { display: block; font-weight: bold; font-size: 14px; margin: 12px 0 4px; }
+  input[type=text] { width: 100%; box-sizing: border-box; padding: 11px; border-radius: 4px; border: 1.5px solid #8c662c; background: #0a0810; color: #faf0d8; font-size: 16px; }
+  button { padding: 12px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; letter-spacing: .05em; font-size: 14px; border: 1.5px solid #e4be6a; background: linear-gradient(180deg, #b81d34, #7c1022); color: #faf0d8; margin-top: 14px; }
+  button.secondary { background: #211a2c; border-color: #8c662c; color: #dfd2be; }
+  button:disabled { opacity: .45; cursor: default; }
+  .danger { border-color: #b3404a; }
+  .msg { min-height: 20px; margin-top: 10px; color: #f2a0a0; }
+  .ok { color: #9fd8a8; }
+  ol, ul { padding-left: 22px; }
+  code { background: #1b1525; padding: 1px 5px; border-radius: 3px; }
+  .small { font-size: 13px; color: #b8a88c; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Delete your Eclipse Legends account</h1>
+  <p class="sub">Eclipse Legends by ForkMaestro (formerly REEL SQUAD), Android package <code>com.forkmaestro.reelsquad</code>.</p>
+
+  <p>You can delete your Eclipse Legends account and the data linked to it at any time, with or without the app installed.</p>
+
+  <h2>Option 1: in the app</h2>
+  <ol>
+    <li>Open Eclipse Legends and tap the gear icon to open <b>Settings</b>.</li>
+    <li>Tap <b>Delete account</b>.</li>
+    <li>Read what will be deleted, type <b>DELETE</b> and tap <b>Delete forever</b>.</li>
+  </ol>
+
+  <h2>Option 2: on this page, without the app open</h2>
+  <p>You prove the account is yours in one of two ways. No email is needed.</p>
+  <ul>
+    <li><b>Guest or username accounts:</b> in the app, open <b>Settings</b>, tap <b>Web deletion code</b>. The game shows your friend code and an 8-character code that is valid for 30 minutes and can be used once. Enter both below.</li>
+    <li><b>Accounts linked to Google:</b> sign in with the same Google account below.</li>
+  </ul>
+  <p class="small">If you uninstalled the app and had a guest account that was never linked to Google or a username, reinstall Eclipse Legends. If your device restored the guest account, you can get a deletion code in Settings. Otherwise the account can no longer be reached from that device; contact us using the address in the <a href="/eclipse-legends/privacy">privacy policy</a>.</p>
+
+  <div class="card" id="step1">
+    <h2 style="margin-top:0">Verify your account</h2>
+    <label for="identifier">Friend code or username</label>
+    <input type="text" id="identifier" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="e.g. K7MP2Q">
+    <label for="code">Web deletion code from Settings</label>
+    <input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX">
+    <button type="button" id="lookup">Continue</button>
+    <div id="google-wrap" hidden>
+      <p class="small" style="margin-top:18px">Or, if your account is linked to Google:</p>
+      <div id="google"></div>
+    </div>
+    <div class="msg" id="msg1"></div>
+  </div>
+
+  <div class="card danger" id="step2" hidden>
+    <h2 style="margin-top:0">Confirm deletion</h2>
+    <p>This permanently deletes your Eclipse Legends account. It cannot be undone.</p>
+    <p><b>What gets deleted:</b></p>
+    <ul>
+      <li>Your account, username, callsign and friend code</li>
+      <li>Your profile, friends list (in both directions) and duel invites</li>
+      <li>Your leaderboard scores and daily runs</li>
+      <li>Your online hero cards, trades, gifts and wagers</li>
+      <li>Your sign-in sessions</li>
+    </ul>
+    <p>Cards you already gave or lost to other players stay with them. Game progress saved on your phone is removed by clearing the app's storage or uninstalling it. Google Play keeps its own purchase record.</p>
+    <label for="confirm">Type DELETE to confirm</label>
+    <input type="text" id="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10">
+    <label style="font-weight:normal"><input type="checkbox" id="agree"> I understand that my account and data will be permanently deleted.</label>
+    <div>
+      <button type="button" class="secondary" id="cancel">Cancel</button>
+      <button type="button" id="delete" disabled>Delete forever</button>
+    </div>
+    <div class="msg" id="msg2"></div>
+  </div>
+
+  <div class="card" id="done" hidden>
+    <h2 style="margin-top:0" class="ok">Your account has been deleted</h2>
+    <p>Your Eclipse Legends account and the online data linked to it have been deleted. If the game is still installed, clear its storage or uninstall it to remove progress saved on your phone.</p>
+  </div>
+
+  <h2>What we keep</h2>
+  <p>After a deletion we keep a short log entry with the date, whether the request came from the app or this page, how it was verified, and the account type (guest, username or Google). It contains no account ID, name, friend code, email or device information, and it is deleted automatically after 90 days. Service providers may keep technical logs for their own limited periods.</p>
+
+  <p class="small">See the <a href="/eclipse-legends/privacy">Eclipse Legends privacy policy</a> · <a href="/eclipse-legends/">Eclipse Legends</a></p>
+</main>
+<script>
+(function () {
+  var API = (location.hostname === "localhost" || location.hostname === "127.0.0.1") ? "http://localhost:8871" : "https://reel-squad-verify.forkmaestro.workers.dev";
+  var auth = null; // { identifier, deletion_code } or { id_token }
+  var $ = function (id) { return document.getElementById(id); };
+  function post(path, body) {
+    return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); })
+      .catch(function () { return { ok: false, status: 0, message: "Could not reach the server. Check your connection and try again." }; });
+  }
+  function norm(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  $("lookup").addEventListener("click", function () {
+    var identifier = $("identifier").value.trim();
+    var code = norm($("code").value);
+    if (identifier.length < 3 || code.length !== 8) { $("msg1").textContent = "Enter your friend code or username and the 8-character deletion code."; return; }
+    $("msg1").textContent = "Checking…";
+    $("lookup").disabled = true;
+    post("/v1/account/delete-check", { identifier: identifier, deletion_code: code }).then(function (r) {
+      $("lookup").disabled = false;
+      if (!r || !r.ok) {
+        $("msg1").textContent = r && r.status === 429 ? "Too many attempts. Please wait a minute and try again." : ((r && r.message) || "That friend code/username and deletion code do not match.");
+        return;
+      }
+      $("msg1").textContent = "";
+      auth = { identifier: identifier, deletion_code: code };
+      $("step1").hidden = true;
+      $("step2").hidden = false;
+    });
+  });
+  function updateBtn() { $("delete").disabled = !($("agree").checked && $("confirm").value.trim().toUpperCase() === "DELETE"); }
+  $("confirm").addEventListener("input", updateBtn);
+  $("agree").addEventListener("change", updateBtn);
+  $("cancel").addEventListener("click", function () { auth = null; $("step2").hidden = true; $("step1").hidden = false; $("confirm").value = ""; $("agree").checked = false; updateBtn(); });
+  $("delete").addEventListener("click", function () {
+    if (!auth || $("delete").disabled) return;
+    $("delete").disabled = true;
+    $("msg2").textContent = "";
+    var body = { confirm: "DELETE", route: "web" };
+    for (var k in auth) body[k] = auth[k];
+    post("/v1/account/delete", body).then(function (r) {
+      if (r && r.ok && r.deleted) { $("step2").hidden = true; $("done").hidden = false; return; }
+      $("delete").disabled = false;
+      if (r && (r.status === 401 || r.status === 404)) {
+        $("step2").hidden = true; $("step1").hidden = false;
+        $("msg1").textContent = r.message || "That did not match an account, or the code expired. Get a new code in the game's Settings.";
+        auth = null;
+        return;
+      }
+      $("msg2").textContent = r && r.status === 429 ? "Too many attempts. Please wait a minute and try again." : ((r && r.message) || "Could not delete the account right now. Please try again.");
+    });
+  });
+  fetch(API + "/v1/account/delete-config").then(function (r) { return r.json(); }).then(function (c) {
+    if (!c || !c.google_client_id) return;
+    var s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = function () {
+      if (!window.google || !google.accounts) return;
+      google.accounts.id.initialize({ client_id: c.google_client_id, callback: function (resp) {
+        if (!resp || !resp.credential) return;
+        auth = { id_token: resp.credential };
+        $("step1").hidden = true; $("step2").hidden = false;
+      } });
+      google.accounts.id.renderButton($("google"), { theme: "outline", size: "large", text: "signin_with" });
+      $("google-wrap").hidden = false;
+    };
+    document.head.appendChild(s);
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
